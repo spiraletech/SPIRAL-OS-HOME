@@ -26,6 +26,14 @@ The event is an integrity match only, not an authenticity or release certificate
 The artifact task now uses the pinned GUFF ClubhouseRegistry and ForgeAdapter. It registers exactly one in-process read-only operation, binds the input digest, requires an explicit invocation permission token, captures SHA-256 evidence and publishes HOME consequences only after Forge success. Run with an additional `--observe-only` argument to exercise denial before the callback is invoked. This token is a local test policy, not authenticated operator identity or a cryptographic delegation receipt. No external command, model inference or persistent job scheduling is implemented.
 The 64 MiB file-size check and measured FORGE wall-time budget are cooperative checks, not a filesystem sandbox or hard preemptive deadline; concurrent file changes are not excluded.
 
+## R04 — Mission journal (single-writer)
+Optional persistent task lifecycle using the upstream GUFF SessionJournal:
+```
+ethertech-home-foundry <artifact-file> <expected-sha256> --journal <path> --mission <unique-id>
+ethertech-home-foundry --inspect-journal <path>
+```
+Append a BEGIN before work and a COMMIT or ABORT with an audit digest before publishing success. Duplicate mission IDs, damaged journals and interrupted missions are blocked. Inspection reports record count, head digest and unresolved missions. Existing non-journal CLI remains supported. The journal is hash-chained but not signed, not protected against full rewrite, and not multi-writer safe. Use a trusted local path and a single process; flush is not power-loss atomic durability. The HOME projection remains ephemeral, and this is not a persistent queue or background worker. Audit digests are commitments to terminal evidence, not full evidence storage. Recovery requires explicit operator tooling; automatic recovery is deliberately not implemented.
+
 ## Next gates
 1. Run the existing HOME and GUFF test suites and this slice on Windows/Linux.
 2. Integrate GOLF-GUFF KernelTaskRunner and authority receipts for allowlisted real work. No arbitrary model-generated commands or scope expansion.

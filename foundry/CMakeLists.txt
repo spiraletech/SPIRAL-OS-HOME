@@ -35,4 +35,9 @@ if(BUILD_TESTING)
         "-DCASE=${case}"
         -P "${CMAKE_CURRENT_LIST_DIR}/verify.cmake")
   endforeach()
+  add_test(NAME foundry.journal COMMAND ${CMAKE_COMMAND}
+    "-DPROGRAM=$<TARGET_FILE:ethertech-home-foundry>"
+    "-DFIXTURE=${fixture}"
+    "-DJOURNAL=${CMAKE_CURRENT_BINARY_DIR}/foundry-acceptance.journal"
+    -P "${CMAKE_CURRENT_LIST_DIR}/verify_journal.cmake")
 endif()
