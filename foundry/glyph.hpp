@@ -19,7 +19,7 @@ inline Style style(Code code) {
     case Code::HomeCommit: return {"HOME","HOME_COMMIT","success"," | "};
     case Code::FrameReady: return {"HAKUI","FRAME_READY","success"," | "};
     case Code::StaleReplayRejected: return {"PROBE","STALE_REPLAY_REJECTED","success",""};
-    case Code::Presentation: return {"FORM","Semantic terminal projection; native city renderer pending","info",""};
+    case Code::Presentation: return {"FORM","PRESENTATION_PENDING","info",""};
     case Code::JournalRecords: return {"HOME","JOURNAL_RECORDS","info","="};
     case Code::HumanDecision: return {"SAELIS","HUMAN_DECISION_REQUIRED","warning"," | "};
     case Code::MissionBegin: return {"HOME","MISSION_BEGIN","active"," | "};
@@ -58,6 +58,8 @@ public:
                 out << "{\"schema\":1,\"seq\":" << ++sequence << ",\"role\":\"" << s.role
                     << "\",\"code\":\"" << s.code << "\",\"tone\":\"" << s.tone
                     << "\",\"detail\":\"" << escaped(e.detail, true) << "\"}\n";
+            } else if (e.code == Code::Presentation) {
+                out << "[FORM] Semantic terminal projection; native city renderer pending\n";
             } else {
                 out << '[' << s.role << "] " << s.code;
                 if (!e.detail.empty()) out << s.join << escaped(e.detail, false);
