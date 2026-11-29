@@ -22,4 +22,4 @@ jobs:
       - name: Build native executable
         run: cmake --build build/foundry --config Release --target ethertech-home-foundry --parallel 2
       - name: Verify success and rejection paths
-        run: ctest --test-dir build/foundry -C Release --output-on-failure --no-tests=error -R "^foundry\\."
+        run: ctest --test-dir build/foundry -C Release --output-on-failure --no-tests=error -R '^foundry[.]'
