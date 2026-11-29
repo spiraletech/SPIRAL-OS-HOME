@@ -22,6 +22,10 @@ Read an operator-specified regular file, verify its SHA-256 against an independe
 
 The event is an integrity match only, not an authenticity or release certificate. The world is in memory. No autonomous background task or native graphics is claimed.
 
+## R03 — Governed task execution
+The artifact task now uses the pinned GUFF ClubhouseRegistry and ForgeAdapter. It registers exactly one in-process read-only operation, binds the input digest, requires an explicit invocation permission token, captures SHA-256 evidence and publishes HOME consequences only after Forge success. Run with an additional `--observe-only` argument to exercise denial before the callback is invoked. This token is a local test policy, not authenticated operator identity or a cryptographic delegation receipt. No external command, model inference or persistent job scheduling is implemented.
+The 64 MiB file-size check and measured FORGE wall-time budget are cooperative checks, not a filesystem sandbox or hard preemptive deadline; concurrent file changes are not excluded.
+
 ## Next gates
 1. Run the existing HOME and GUFF test suites and this slice on Windows/Linux.
 2. Integrate GOLF-GUFF KernelTaskRunner and authority receipts for allowlisted real work. No arbitrary model-generated commands or scope expansion.

@@ -27,7 +27,7 @@ else()
 endif()
 if(BUILD_TESTING)
   set(fixture "${CMAKE_CURRENT_LIST_DIR}/fixture.txt")
-  foreach(case IN ITEMS match mismatch missing invalid uppercase directory usage)
+  foreach(case IN ITEMS match mismatch missing invalid uppercase directory usage denied)
     add_test(NAME foundry.${case}
       COMMAND ${CMAKE_COMMAND}
         "-DPROGRAM=$<TARGET_FILE:ethertech-home-foundry>"
