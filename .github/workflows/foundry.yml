@@ -1,0 +1,25 @@
+name: HOME Foundry Verification
+on:
+  push:
+    branches: ['lab/home-foundry-r01']
+  pull_request:
+    paths: ['foundry/**', '.github/workflows/foundry.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  foundry:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure pinned dependencies
+        run: cmake -S foundry -B build/foundry -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build native executable
+        run: cmake --build build/foundry --config Release --target ethertech-home-foundry --parallel 2
+      - name: Verify success and rejection paths
+        run: ctest --test-dir build/foundry -C Release --output-on-failure --no-tests=error -R "^foundry\\."

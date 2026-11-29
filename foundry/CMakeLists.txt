@@ -27,13 +27,12 @@ else()
 endif()
 if(BUILD_TESTING)
   set(fixture "${CMAKE_CURRENT_LIST_DIR}/fixture.txt")
-  file(SHA256 "${fixture}" fixture_hash)
-  add_test(NAME foundry.artifact_match COMMAND ethertech-home-foundry "${fixture}" "${fixture_hash}")
-  set_tests_properties(foundry.artifact_match PROPERTIES PASS_REGULAR_EXPRESSION "HOME_COMMIT")
-  add_test(NAME foundry.digest_mismatch COMMAND ethertech-home-foundry "${fixture}" "0000000000000000000000000000000000000000000000000000000000000000")
-  set_tests_properties(foundry.digest_mismatch PROPERTIES WILL_FAIL TRUE)
-  add_test(NAME foundry.missing_artifact COMMAND ethertech-home-foundry "${CMAKE_CURRENT_BINARY_DIR}/missing-artifact" "${fixture_hash}")
-  set_tests_properties(foundry.missing_artifact PROPERTIES WILL_FAIL TRUE)
-  add_test(NAME foundry.invalid_digest COMMAND ethertech-home-foundry "${fixture}" "invalid")
-  set_tests_properties(foundry.invalid_digest PROPERTIES WILL_FAIL TRUE)
+  foreach(case IN ITEMS match mismatch missing invalid uppercase directory usage)
+    add_test(NAME foundry.${case}
+      COMMAND ${CMAKE_COMMAND}
+        "-DPROGRAM=$<TARGET_FILE:ethertech-home-foundry>"
+        "-DFIXTURE=${fixture}"
+        "-DCASE=${case}"
+        -P "${CMAKE_CURRENT_LIST_DIR}/verify.cmake")
+  endforeach()
 endif()
