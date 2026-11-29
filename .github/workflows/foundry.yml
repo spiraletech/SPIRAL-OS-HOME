@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure pinned dependencies
-        run: cmake -S foundry -B build/foundry -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+        run: cmake -S foundry -B build/foundry -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON -DHOME_REQUIRE_CITY_TEST=ON
       - name: Build native executable
         run: cmake --build build/foundry --config Release --target ethertech-home-foundry --parallel 2
       - name: Verify success and rejection paths

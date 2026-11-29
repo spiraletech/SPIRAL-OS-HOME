@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EtherTech HOME | Headquarters</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1118;--panel:#141d27;--line:#2a3947;--text:#e5edf4;--muted:#a7b6c4;--accent:#a1d5c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:clamp(14px,3vw,36px)}header{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:20px;border-bottom:1px solid var(--line);padding-bottom:20px}.eyebrow{font:11px ui-monospace,monospace;letter-spacing:2px;color:var(--accent)}h1{font-size:clamp(28px,5vw,50px);letter-spacing:-.06em;margin:5px 0;font-weight:650}h2{font-size:18px;margin:5px 0}p{color:var(--muted);line-height:1.5;margin:8px 0}input,button{font:inherit;color:var(--text);max-width:100%}button,input::file-selector-button{background:#1e2b36;border:1px solid #43576a;border-radius:6px;padding:9px 12px;color:var(--text);cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.metrics{display:flex;gap:24px;flex-wrap:wrap;padding:18px 0}.metric{min-width:92px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:27px;font-variant-numeric:tabular-nums}.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}.map{position:relative;aspect-ratio:1.35;min-height:250px;background:#101b25;overflow:hidden;border-radius:8px}.map svg{width:100%;height:100%;display:block}.districts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.districts button{font-size:11px;letter-spacing:.3px;min-height:36px}.districts button[aria-pressed=true]{border-color:var(--accent);background:#2a403f}.signal{font:12px ui-monospace,monospace;letter-spacing:1px}.unobserved{color:#a7b6c4}.info{color:#c9b8eb}.active{color:#a5c9fa}.success{color:#a1d5c6}.warning{color:#f0ca89}.error{color:#ff9e9e}.record{border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.record strong{font:600 12px ui-monospace,monospace}.record p{font:13px ui-monospace,monospace;white-space:pre-wrap}.scroll{max-height:440px;overflow:auto}.foot{font-size:12px;margin-top:12px}.building{stroke:#0b1118;stroke-width:1.2;stroke-linejoin:round}.label{font:600 11px system-ui,sans-serif;fill:#e5edf4;paint-order:stroke;stroke:#101b25;stroke-width:3px;stroke-linejoin:round}.selected{stroke:#b9e2d6;stroke-width:2;fill:none}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.map{min-height:210px}.scroll{max-height:360px}} 
+</style><main><header><div><div class="eyebrow">ETHERTECH / HOME / R06</div><h1>Central headquarters</h1><p>GODSPEED · Premium craftsmanship · Evidence-driven evolution</p></div><label>Import GLYPH trace <input id="file" type="file" accept=".jsonl,.txt,application/json"></label></header>
+<div class="metrics"><div class="metric"><small>Imported events</small><strong id="count">0</strong></div><div class="metric"><small>Observed departments</small><strong id="seen">0/7</strong></div><div class="metric"><small>Error signals</small><strong id="errors">0</strong></div></div>
+<p id="status" role="status">No trace imported. All districts are unobserved.</p>
+<div class="layout"><section class="panel"><div class="eyebrow">SPATIAL OPERATIONS / OFFLINE</div><div class="map"><svg id="city" viewBox="0 0 480 350" role="img" aria-label="Isometric EtherTech headquarters. Choose a department using the buttons below."></svg></div><div id="districts" class="districts" aria-label="Department selection"></div><p class="foot">Building colors describe imported event signals, not real-time availability or release readiness.</p></section>
+<section class="panel"><div class="eyebrow">DEPARTMENT INSPECTOR</div><h2 id="name">HOME</h2><div id="signal" class="signal unobserved">UNOBSERVED</div><p id="description"></p><div id="records" class="scroll"></div></section></div><p class="foot">Offline, read-only. Imported records are not authenticated receipts. No inferred workload, AI execution or simulated economy.</p></main>
+<script id="city-model">"use strict";
+const City = (() => {
+  const contracts = Object.freeze({
+    TASK_START:["GODSPEED","active"], FORGE_ACCEPTED:["FORGE","success"],
+    ARTIFACT_MATCH:["PROBE","success"], HOME_COMMIT:["HOME","success"],
+    FRAME_READY:["HAKUI","success"], STALE_REPLAY_REJECTED:["PROBE","success"],
+    PRESENTATION_PENDING:["FORM","info"], JOURNAL_RECORDS:["HOME","info"],
+    HUMAN_DECISION_REQUIRED:["SAELIS","warning"], MISSION_BEGIN:["HOME","active"],
+    MISSION_COMMIT:["HOME","success"], MISSION_ABORT:["HOME","error"],
+    REJECTED:["PROBE","error"]
+  });
+  const roles = Object.freeze(["HOME","GODSPEED","FORGE","PROBE","HAKUI","FORM","SAELIS"]);
+  function parse(text) {
+    if (typeof text !== "string" || text.length > 1048576) throw Error("Trace too large");
+    const lines = text.split(/\r?\n/).filter(line => line.trim());
+    if (!lines.length || lines.length > 2000) throw Error("Expected 1–2000 records");
+    return lines.map((line,i) => {
+      const r = JSON.parse(line);
+      if (!r || typeof r !== "object" || Array.isArray(r) || r.schema !== 1 || r.seq !== i+1 ||
+          typeof r.code !== "string" || !Object.hasOwn(contracts,r.code) ||
+          typeof r.detail !== "string" || r.detail.length > 4096 ||
+          r.role !== contracts[r.code][0] || r.tone !== contracts[r.code][1])
+        throw Error("Invalid event at sequence " + (i+1));
+      return Object.freeze({schema:1,seq:r.seq,role:r.role,code:r.code,tone:r.tone,detail:r.detail});
+    });
+  }
+  function project(rows) {
+    const districts = Object.fromEntries(roles.map(role=>[role,{role,events:[],signal:"unobserved"}]));
+    for(const r of rows) {const d=districts[r.role];d.events.push(r);
+      // Severity precedence retains negative evidence; a later informational event
+      // must not hide a rejection. These are observed signals, not live status.
+      const rank={unobserved:0,info:1,active:2,success:3,warning:4,error:5};
+      if(rank[r.tone]>=rank[d.signal])d.signal=r.tone;
+    }
+    return {districts,events:rows.length,observed:roles.filter(r=>districts[r].events.length).length,
+      errors:rows.filter(r=>r.tone==="error").length};
+  }
+  return Object.freeze({roles,parse,project});
+})();</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const definitions={HOME:{x:230,y:125,h:76,desc:"Canonical state and mission receipts."},GODSPEED:{x:118,y:163,h:45,desc:"Execution initiation and latency discipline."},FORGE:{x:338,y:163,h:58,desc:"Governed execution and captured evidence."},PROBE:{x:230,y:221,h:48,desc:"Integrity checks and rejection signals."},HAKUI:{x:110,y:250,h:43,desc:"World-state projection; native rendering remains separate."},FORM:{x:350,y:250,h:35,desc:"Semantic presentation and visual refinement."},SAELIS:{x:230,y:303,h:40,desc:"Human decision and governance signals."}};
+const colors={unobserved:"#657482",info:"#ad9bcb",active:"#7fa8d4",success:"#83b9a9",warning:"#d4b37e",error:"#cc797d"};
+let rows=[],selected="HOME",generation=0;
+function element(tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el}
+function svg(tag,attrs,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text)e.textContent=text;return e}
+function draw(){
+ const p=City.project(rows),root=$("city");root.replaceChildren();
+ root.append(svg("path",{d:"M240 14 465 160 240 340 15 160Z",fill:"#21373e",stroke:"#526976"}));
+ root.append(svg("path",{d:"M240 36 240 322 M55 151 240 300 425 151 M105 96 350 280 M375 96 130 280",fill:"none",stroke:"#3c4c55","stroke-width":14}));
+ for(const [role,b] of Object.entries(definitions).sort((a,b)=>a[1].y-b[1].y)){
+  const {x,y,h}=b,c=colors[p.districts[role].signal],w=34,k=18,g=svg("g",{class:"building"});
+  if(role===selected)g.append(svg("ellipse",{cx:x,cy:y+3,rx:43,ry:20,class:"selected"}));
+  g.append(svg("path",{d:`M${x-w} ${y-h} L${x} ${y-h-k} L${x+w} ${y-h} L${x} ${y-h+k}Z`,fill:c}));
+  g.append(svg("path",{d:`M${x-w} ${y-h} L${x} ${y-h+k} L${x} ${y+k} L${x-w} ${y}Z`,fill:c,opacity:".75"}));
+  g.append(svg("path",{d:`M${x} ${y-h+k} L${x+w} ${y-h} L${x+w} ${y} L${x} ${y+k}Z`,fill:c,opacity:".45"}));
+  for(let i=10;i<h-5;i+=13)g.append(svg("path",{d:`M${x-w+7} ${y-i} l19 10 M${x+7} ${y-i+13} l19 -10`,stroke:"#d7e6ea","stroke-width":2,opacity:".45"}));
+  g.append(svg("text",{x,y:y-h-k-7,"text-anchor":"middle",class:"label"},role));root.append(g);
+ }
+ $("count").textContent=p.events;$("seen").textContent=p.observed+"/7";$("errors").textContent=p.errors;
+ const d=p.districts[selected];$("name").textContent=selected;$("description").textContent=definitions[selected].desc;$("signal").textContent=d.signal.toUpperCase();$("signal").className="signal "+d.signal;
+ $("records").replaceChildren(...(d.events.length?d.events.map(r=>{const e=element("article","","record");e.append(element("strong",String(r.seq).padStart(3,"0")+" / "+r.code,r.tone),element("p",r.detail));return e}):[element("p","No events observed for this department.")]));
+ for(const button of $("districts").children)button.setAttribute("aria-pressed",String(button.dataset.role===selected));
+}
+for(const role of City.roles){const b=element("button",role);b.type="button";b.dataset.role=role;b.addEventListener("click",()=>{selected=role;draw()});$("districts").append(b)}
+$("file").addEventListener("change",async e=>{const token=++generation,file=e.target.files[0];rows=[];draw();if(!file){$("status").textContent="No trace imported.";return}try{if(file.size>1048576)throw Error("File exceeds 1 MiB");const parsed=City.parse(await file.text());if(token!==generation)return;rows=parsed;$("status").textContent="Imported trace — source unverified.";draw()}catch(err){if(token!==generation)return;rows=[];draw();$("status").textContent="Import rejected: "+err.message}});
+draw();
+</script></html>

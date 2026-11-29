@@ -42,6 +42,9 @@ ethertech-home-foundry --events-jsonl <artifact-file> <expected-sha256> > events
 ```
 Open `glyph_view.html` locally and select the resulting JSONL file. The viewer has no network calls or execution capabilities; it presents imported events as untrusted records, not independently authenticated receipts.
 
+## R06 — Headquarters projection
+Open `home_city.html` locally and import one GLYPH JSONL trace. Seven selectable districts display only observed signals, with error/warning precedence so informational records cannot hide negative evidence. The inspector displays the original event details as text. Unknown event codes, role/tone mismatches and invalid sequences are rejected. Empty districts are unobserved, never assumed idle or completed. This is an offline, untrusted, single-trace view, not a live control plane, native renderer or authenticated receipt verifier. Node is optional for local builds; CI requires it to test both synthetic cases and real native output.
+
 ## Next gates
 1. Run the existing HOME and GUFF test suites and this slice on Windows/Linux.
 2. Integrate GOLF-GUFF KernelTaskRunner and authority receipts for allowlisted real work. No arbitrary model-generated commands or scope expansion.
