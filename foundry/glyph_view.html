@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EtherTech HOME / GLYPH</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1017;--panel:#111a24;--line:#283743;--ink:#e3eaf0;--muted:#9cabb9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,48px)}
+header{border-bottom:1px solid var(--line);padding:0 0 24px;display:flex;justify-content:space-between;gap:24px;align-items:end;flex-wrap:wrap}
+.kicker{font:12px ui-monospace,monospace;letter-spacing:2px;color:#87cbb9}h1{font-size:clamp(26px,5vw,44px);font-weight:650;letter-spacing:-.04em;margin:8px 0}p{color:var(--muted);line-height:1.5}
+input,button{font:inherit;color:var(--ink);max-width:100%}input::file-selector-button,button{background:#1d2d38;color:var(--ink);padding:10px 14px;border:1px solid #405565;border-radius:6px;cursor:pointer}
+:focus-visible{outline:2px solid #9bdfcd;outline-offset:4px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:24px 0}
+.metric{padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:10px}.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:28px;font-variant-numeric:tabular-nums}
+#events{border:1px solid var(--line);border-radius:10px;overflow:hidden}.event{padding:16px;display:grid;grid-template-columns:44px 105px 1fr;gap:12px;border-bottom:1px solid var(--line);align-items:start}.event:last-child{border:0}.event small{font:12px ui-monospace,monospace;color:var(--muted)}.role{font:12px ui-monospace,monospace;font-weight:700;letter-spacing:.5px}.event strong{display:block;font-size:13px;overflow-wrap:anywhere}.detail{margin:5px 0 0;overflow-wrap:anywhere;font:13px ui-monospace,monospace}.success{color:#91d7bd}.error{color:#ff9e9e}.warning{color:#e9c78c}.active{color:#9dc2f2}.info{color:#c4b5e5}.empty{padding:24px;color:var(--muted)}
+@media(max-width:520px){.event{grid-template-columns:35px 1fr}.event>div{grid-column:2}.summary{gap:6px}.metric{padding:10px}}
+</style>
+<main><header><div><div class="kicker">ETHERTECH / HOME / R05</div><h1>GLYPH — Mission trace</h1><p>Offline presentation of imported Foundry events. Not an authenticated live feed.</p></div><label>Open JSONL <input id="file" type="file" accept=".jsonl,.txt,application/json"></label></header>
+<div class="summary"><div class="metric"><span>Imported events</span><strong id="total">0</strong></div><div class="metric"><span>Success signals</span><strong id="good">0</strong></div><div class="metric"><span>Error signals</span><strong id="bad">0</strong></div></div>
+<p id="status" role="status">Select a Foundry event file.</p><section id="events" aria-label="Mission events"><div class="empty">No records loaded.</div></section></main>
+<script>
+const $=id=>document.getElementById(id);
+const tones=new Set(['success','error','warning','active','info']);
+const roles=new Set(['GODSPEED','FORGE','PROBE','HOME','HAKUI','FORM','SAELIS']);
+function node(tag,txt,cls){const el=document.createElement(tag);el.textContent=txt;if(cls)el.className=cls;return el}
+function clear(message){$('events').replaceChildren(node('div',message,'empty'));for(const id of ['total','good','bad'])$(id).textContent='0';$('status').textContent=message}
+let generation=0;
+$('file').addEventListener('change',async e=>{
+ const current=++generation,file=e.target.files[0];if(!file){clear('No file selected.');return}
+ try {
+  if(file.size>1024*1024)throw Error('File exceeds 1 MiB limit.');
+  const raw=await file.text();if(current!==generation)return;
+  const rows=raw.split(/\r?\n/).filter(x=>x.trim()).map(x=>JSON.parse(x));
+  if(!rows.length||rows.length>2000)throw Error('Expected 1–2000 records.');
+  rows.forEach((r,i)=>{if(r.schema!==1||r.seq!==i+1||!roles.has(r.role)||!tones.has(r.tone)||typeof r.code!=='string'||typeof r.detail!=='string'||r.code.length>128||r.detail.length>4096)throw Error('Invalid record '+(i+1))});
+  const frag=document.createDocumentFragment();
+  rows.forEach(r=>{const el=node('article','','event');el.append(node('small',String(r.seq).padStart(3,'0')),node('span',r.role,'role '+r.tone));const body=node('div','');body.append(node('strong',r.code,' '+r.tone),node('p',r.detail,'detail'));el.append(body);frag.append(el)});
+  $('events').replaceChildren(frag);$('total').textContent=rows.length;$('good').textContent=rows.filter(r=>r.tone==='success').length;$('bad').textContent=rows.filter(r=>r.tone==='error').length;$('status').textContent='Imported records (unverified source).';
+ }catch(err){if(current===generation)clear('Import rejected: '+err.message)}
+});
+</script></html>

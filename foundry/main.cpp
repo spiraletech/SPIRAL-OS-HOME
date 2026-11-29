@@ -4,6 +4,7 @@
 #include "guff/clubhouse.hpp"
 #include "guff/forge.hpp"
 #include "guff/session_journal.hpp"
+#include "glyph.hpp"
 #include <sstream>
 #include <ctime>
 #include <string_view>
@@ -21,7 +22,7 @@ int fail(const char* reason) {
 }
 }
 
-int run_task(const char* filename, const char* digest, bool observe_only, std::ostream& out) {
+int run_task(const char* filename, const char* digest, bool observe_only, glyph::Log& out) {
     using namespace home;
     std::string expected = digest;
     if (!guff::is_sha256(expected)) return fail("invalid expected digest");
@@ -58,7 +59,7 @@ int run_task(const char* filename, const char* digest, bool observe_only, std::o
 
     std::optional<std::string> actual;
     bool invoked = false;
-    out << "[GODSPEED] TASK_START | local artifact integrity check\n";
+    out.add(glyph::Code::TaskStart, "local artifact integrity check");
     guff::ForgeAdapter forge{clubhouse};
     const auto execution = forge.execute(request,
         [&](const guff::SlotManifest& resolved, const guff::ForgeExecutionRequest& input,
@@ -119,12 +120,12 @@ int run_task(const char* filename, const char* digest, bool observe_only, std::o
     if (cartridge.submit(proposal).ok() || world.revision() != frame.revision)
         return fail("stale proposal was not rejected");
 
-    out << "[FORGE] FORGE_ACCEPTED | wall_ms=" << execution.wall_time_ms << '\n';
-    out << "[PROBE] ARTIFACT_MATCH | " << *actual << '\n';
-    out << "[HOME] HOME_COMMIT | canonical consequence accepted\n";
-    out << "[HAKUI] FRAME_READY | " << frame.bodies.size() << " body\n";
-    out << "[PROBE] STALE_REPLAY_REJECTED\n";
-    out << "[FORM] Semantic terminal projection; native city renderer pending\n";
+    out.add(glyph::Code::ForgeAccepted, "wall_ms=" + std::to_string(execution.wall_time_ms));
+    out.add(glyph::Code::ArtifactMatch, *actual);
+    out.add(glyph::Code::HomeCommit, "canonical consequence accepted");
+    out.add(glyph::Code::FrameReady, std::to_string(frame.bodies.size()) + " body");
+    out.add(glyph::Code::StaleReplayRejected);
+    out.add(glyph::Code::Presentation);
     return 0;
 }
 
@@ -144,25 +145,24 @@ bool valid_mission(std::string_view id) {
                    (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.';
         });
 }
-int inspect_journal(const char* filename) {
+int inspect_journal(const char* filename, glyph::Log& out) {
     std::error_code ec;
     if (!std::filesystem::is_regular_file(filename, ec) || ec)
         return fail("journal does not exist or is not a regular file");
     const guff::SessionJournal journal{filename};
     const auto inspection = journal.inspect();
     if (!inspection.healthy) return fail("JOURNAL_INTEGRITY_ERROR");
-    std::cout << "[HOME] JOURNAL_RECORDS=" << inspection.records
-              << " INTERRUPTED=" << inspection.interrupted.size()
-              << " HEAD=" << inspection.head_sha256 << '\n';
+    out.add(glyph::Code::JournalRecords, std::to_string(inspection.records) +
+        " INTERRUPTED=" + std::to_string(inspection.interrupted.size()) + " HEAD=" + inspection.head_sha256);
     for (const auto& entry : inspection.interrupted)
-        std::cout << "[SAELIS] HUMAN_DECISION_REQUIRED | " << entry.correlation_id << '\n';
+        out.add(glyph::Code::HumanDecision, entry.correlation_id);
     return 0;
 }
 }
 
-int main(int argc, char** argv) {
+int dispatch(int argc, char** argv, glyph::Log& out) {
     if (argc == 3 && std::string_view(argv[1]) == "--inspect-journal")
-        return inspect_journal(argv[2]);
+        return inspect_journal(argv[2], out);
     const bool observe_only = (argc == 4 || argc == 8) &&
         std::string_view(argv[argc-1]) == "--observe-only";
     const bool journaled = (argc == 7 || argc == 8) &&
@@ -174,7 +174,7 @@ int main(int argc, char** argv) {
                      "       ethertech-home-foundry --inspect-journal <path>\n";
         return 2;
     }
-    if (!journaled) return run_task(argv[1], argv[2], observe_only, std::cout);
+    if (!journaled) return run_task(argv[1], argv[2], observe_only, out);
 
     const std::string mission = argv[6];
     if (!valid_mission(mission)) return fail("invalid mission id");
@@ -204,9 +204,9 @@ int main(int argc, char** argv) {
     begin.recorded_at_utc = utc_now();
     const auto opened = journal.begin(begin);
     if (!opened.ok()) return fail("JOURNAL_BEGIN_REJECTED");
-    std::cout << "[HOME] MISSION_BEGIN | " << mission << '\n';
+    out.add(glyph::Code::MissionBegin, mission);
 
-    std::ostringstream evidence;
+    glyph::Log evidence;
     const int result = run_task(argv[1], argv[2], observe_only, evidence);
     guff::JournalTerminal terminal{};
     terminal.kind = result == 0 ? guff::JournalRecordKind::Commit : guff::JournalRecordKind::Abort;
@@ -215,13 +215,24 @@ int main(int argc, char** argv) {
     terminal.request_sha256 = begin.request_sha256;
     terminal.terminal_status = result == 0 ? "ARTIFACT_INTEGRITY_MATCH" : "TASK_REJECTED";
     terminal.audit_sha256 = guff::sha256(begin.request_sha256 + "\n" +
-        terminal.terminal_status + "\n" + evidence.str());
+        terminal.terminal_status + "\n" + evidence.canonical());
     terminal.recorded_at_utc = utc_now();
     const auto closed = journal.finish(terminal);
     if (!closed.ok()) return fail("JOURNAL_TERMINAL_REJECTED");
     // Do not publish success markers until the terminal journal append succeeds.
-    if (result == 0) std::cout << evidence.str();
-    std::cout << "[HOME] " << (result == 0 ? "MISSION_COMMIT" : "MISSION_ABORT")
-              << " | " << closed.record_sha256 << " AUDIT=" << terminal.audit_sha256 << '\n';
+    if (result == 0) out.append(evidence);
+    out.add(result == 0 ? glyph::Code::MissionCommit : glyph::Code::MissionAbort,
+        closed.record_sha256 + " AUDIT=" + terminal.audit_sha256);
+    return result;
+}
+
+int main(int argc, char** argv) {
+    const bool json = argc > 1 && std::string_view(argv[1]) == "--events-jsonl";
+    glyph::Log out;
+    const int result = dispatch(argc - (json ? 1 : 0), argv + (json ? 1 : 0), out);
+    // The default terminal protocol and audit serialization remain stable.
+    // JSON is a presentation projection, never an authority source.
+    if (json && result != 0) out.add(glyph::Code::Rejected, "exit=" + std::to_string(result));
+    out.render(std::cout, json);
     return result;
 }

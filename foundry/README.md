@@ -34,6 +34,14 @@ ethertech-home-foundry --inspect-journal <path>
 ```
 Append a BEGIN before work and a COMMIT or ABORT with an audit digest before publishing success. Duplicate mission IDs, damaged journals and interrupted missions are blocked. Inspection reports record count, head digest and unresolved missions. Existing non-journal CLI remains supported. The journal is hash-chained but not signed, not protected against full rewrite, and not multi-writer safe. Use a trusted local path and a single process; flush is not power-loss atomic durability. The HOME projection remains ephemeral, and this is not a persistent queue or background worker. Audit digests are commitments to terminal evidence, not full evidence storage. Recovery requires explicit operator tooling; automatic recovery is deliberately not implemented.
 
+## R05 — GLYPH semantic event projection
+Typed operational events are rendered as legacy plain terminal lines or as schema-1 JSON Lines using the leading `--events-jsonl` option. Each line carries sequence, role, code, tone and detail. The plain representation remains the mission audit input. JSON is presentation only: it does not grant permissions or prove authenticity. CLI errors still use stderr; JSON mode additionally emits a typed rejection with the exit status. Output is buffered until the command exits; it is not a live event stream. Existing HAKUI chat presentation (layout, animation, reduced motion) is a design reference, not linked renderer code.
+
+```
+ethertech-home-foundry --events-jsonl <artifact-file> <expected-sha256> > events.jsonl
+```
+Open `glyph_view.html` locally and select the resulting JSONL file. The viewer has no network calls or execution capabilities; it presents imported events as untrusted records, not independently authenticated receipts.
+
 ## Next gates
 1. Run the existing HOME and GUFF test suites and this slice on Windows/Linux.
 2. Integrate GOLF-GUFF KernelTaskRunner and authority receipts for allowlisted real work. No arbitrary model-generated commands or scope expansion.
