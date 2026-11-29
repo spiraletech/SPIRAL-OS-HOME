@@ -5,7 +5,7 @@ GODSPEED + polished products + verified evolution. This is a separately configur
 - HOME: spiraletech/SPIRAL-OS-HOME @ 2a703f0b5a983569253b339454fd36dc7f22ae3c (C++20 world authority, L19 HAKUI projection, L23 GUFF cartridge, L25 synchronized vertical slice).
 - GOLF-GUFF: spiraletech/GOLF-GUFF @ b17c940cdf43273245301b9d3cd5b350faf62094 (guff_core, SHA-256, governed inference and authority APIs).
 - HAKUI canonical declaration: spiraletech/hakui @ 06a9d3e288a18fc8aaede8365d32a38360005f45 (README only).
-- HAKUI gameplay reference: spiraletech/spiral-ether-tech @ d967d3e1002b69cbc81f9b75c97f1a9d139b1c44 (codex/hakui-v1.01-skate-embodiment); female lineage c03da5a02b3ac288186c6468b08b5ae2e8ce55a9. Actual native gameplay integration is deferred, not claimed.
+- HAKUI gameplay reference: spiraletech/spiral-ether-tech @ d967d3e1002b69cbc81f9b75c97f1a9d139b1c44 (codex/hakui-v1.01-skate-embodiment); female lineage c03da5a02b3ac288186c6468b08b5ae2e8ce55a9. R07 directly compiles its movement controller; native graphics and full gameplay integration remain deferred.
 - Relevant HAKUI source paths: src/core/HakuiApp.cpp, src/render/DebugWorldRenderer.cpp, src/camera/ThirdPersonCameraRig.cpp, src/social/ChatBubblePresentation.cpp, src/player/PlayerMovementController.cpp.
 
 ## Build (CMake 3.25+, C++20 compiler)
@@ -44,6 +44,10 @@ Open `glyph_view.html` locally and select the resulting JSONL file. The viewer h
 
 ## R06 — Headquarters projection
 Open `home_city.html` locally and import one GLYPH JSONL trace. Seven selectable districts display only observed signals, with error/warning precedence so informational records cannot hide negative evidence. The inspector displays the original event details as text. Unknown event codes, role/tone mismatches and invalid sequences are rejected. Empty districts are unobserved, never assumed idle or completed. This is an offline, untrusted, single-trace view, not a live control plane, native renderer or authenticated receipt verifier. Node is optional for local builds; CI requires it to test both synthetic cases and real native output.
+
+## R07 — Native movement bridge
+The separate `ethertech-home-campus` console executable links the pinned HAKUI PlayerMovementController source without configuring HAKUI's SDL client. It initializes a seven-district linear test campus in HOME, runs one second of fixed-step movement per command, quantizes HAKUI metres/radians to local HOME millimetres/millidegrees, and commits only changed physical consequences via HakuiAdapter. Runtime velocity and stamina stay in HAKUI. Zone transitions require adjacent traversable zones. The test checks idle revision stability, movement, stale-frame rejection, snapshot re-projection and the outer collision boundary.
+Run interactively or use `ethertech-home-campus east east jump wait`; `--self-test` runs acceptance checks. Local source overrides must be verified at the pinned revision. The campus layout is an experimental linear test fixture, not the R06 isometric map geometry; no graphics, task activation, persisted physical simulation or live AI integration is implemented.
 
 ## Next gates
 1. Run the existing HOME and GUFF test suites and this slice on Windows/Linux.

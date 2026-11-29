@@ -18,6 +18,28 @@ else()
     GIT_SHALLOW FALSE)
   FetchContent_MakeAvailable(guff)
 endif()
+# R07 uses the existing dependency-free HAKUI movement implementation.
+include(FetchContent)
+set(HAKUI_SOURCE_DIR "" CACHE PATH "Local checkout of the pinned HAKUI gameplay lineage")
+if(NOT HAKUI_SOURCE_DIR)
+  FetchContent_Declare(hakui_lineage
+    GIT_REPOSITORY https://github.com/spiraletech/spiral-ether-tech.git
+    GIT_TAG d967d3e1002b69cbc81f9b75c97f1a9d139b1c44
+    GIT_SHALLOW FALSE
+    GIT_SUBMODULES ""
+    SOURCE_SUBDIR foundry-no-upstream-configure)
+  FetchContent_MakeAvailable(hakui_lineage)
+  set(HAKUI_SOURCE_DIR "${hakui_lineage_SOURCE_DIR}")
+endif()
+add_executable(ethertech-home-campus campus.cpp
+  "${HAKUI_SOURCE_DIR}/src/player/PlayerMovementController.cpp")
+target_include_directories(ethertech-home-campus PRIVATE "${HAKUI_SOURCE_DIR}/src")
+target_link_libraries(ethertech-home-campus PRIVATE HOME::Core)
+if(MSVC)
+  target_compile_options(ethertech-home-campus PRIVATE /W4 /permissive-)
+else()
+  target_compile_options(ethertech-home-campus PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 add_executable(ethertech-home-foundry main.cpp)
 target_link_libraries(ethertech-home-foundry PRIVATE HOME::Core guff_core)
 if(MSVC)
@@ -26,6 +48,7 @@ else()
   target_compile_options(ethertech-home-foundry PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 if(BUILD_TESTING)
+  add_test(NAME foundry.campus COMMAND ethertech-home-campus --self-test)
   find_program(HOME_NODE_EXECUTABLE NAMES node node.exe)
   option(HOME_REQUIRE_CITY_TEST "Require Node for city projection test" OFF)
   if(HOME_NODE_EXECUTABLE)
