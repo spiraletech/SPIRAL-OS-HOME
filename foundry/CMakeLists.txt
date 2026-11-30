@@ -52,6 +52,7 @@ if(BUILD_TESTING)
   find_program(HOME_NODE_EXECUTABLE NAMES node node.exe)
   option(HOME_REQUIRE_CITY_TEST "Require Node for city projection test" OFF)
   if(HOME_NODE_EXECUTABLE)
+    add_test(NAME foundry.staff COMMAND "${HOME_NODE_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/verify_staff.cjs")
     add_test(NAME foundry.city COMMAND "${HOME_NODE_EXECUTABLE}"
       "${CMAKE_CURRENT_LIST_DIR}/verify_city.cjs" "$<TARGET_FILE:ethertech-home-foundry>")
   elseif(HOME_REQUIRE_CITY_TEST)

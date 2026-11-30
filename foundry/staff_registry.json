@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "registry_id": "ethertech.home.staff",
+  "revision": "experimental-r01",
+  "status": "experimental",
+  "authority": {
+    "owner": "captain.root",
+    "final_approval": [
+      "scope",
+      "canon",
+      "release",
+      "delegation"
+    ],
+    "staff_grants": []
+  },
+  "runtime_policy": {
+    "default_state": "dormant",
+    "auto_start": false,
+    "background_execution": false,
+    "identity_is_authority": false,
+    "requires_external_authorization": true,
+    "world_projection_read_only": true
+  },
+  "staff": [
+    {
+      "id": "ethertech.staff.saelis",
+      "name": "SAELIS",
+      "title": "Executive systems architect",
+      "domain": "Memory, canon and governance",
+      "responsibilities": [
+        "Recover established canon",
+        "Review changes and propose corrections"
+      ],
+      "orca": {
+        "tree_ref": "orca.saelis",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.governance",
+        "appearance_reference": "White robot, bald head, red visor with matrix text",
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    },
+    {
+      "id": "ethertech.staff.op",
+      "name": "OP",
+      "title": "Lead software engineer",
+      "domain": "Implementation and execution",
+      "responsibilities": [
+        "Inspect source and propose scoped implementation",
+        "Execute only through separately authorized tools"
+      ],
+      "orca": {
+        "tree_ref": "orca.op",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.engineering",
+        "appearance_reference": "Wise elder with conical hat",
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    },
+    {
+      "id": "ethertech.staff.axiom",
+      "name": "AXIOM",
+      "title": "Technical researcher",
+      "domain": "DSP and technical accuracy",
+      "responsibilities": [
+        "Research technical constraints",
+        "Propose measurable engineering improvements"
+      ],
+      "orca": {
+        "tree_ref": "orca.axiom",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.research",
+        "appearance_reference": null,
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    },
+    {
+      "id": "ethertech.staff.form",
+      "name": "FORM",
+      "title": "Design director",
+      "domain": "UI/UX and industrial design",
+      "responsibilities": [
+        "Develop coherent interface concepts",
+        "Review accessibility and craftsmanship"
+      ],
+      "orca": {
+        "tree_ref": "orca.form",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.design",
+        "appearance_reference": null,
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    },
+    {
+      "id": "ethertech.staff.veris",
+      "name": "VERIS",
+      "title": "Product identity reviewer",
+      "domain": "Product credibility and identity",
+      "responsibilities": [
+        "Challenge generic or incoherent product decisions",
+        "Review product identity and user experience"
+      ],
+      "orca": {
+        "tree_ref": "orca.veris",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.product",
+        "appearance_reference": null,
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    },
+    {
+      "id": "ethertech.staff.probe",
+      "name": "PROBE",
+      "title": "Verification lead",
+      "domain": "QA, auditing and regression verification",
+      "responsibilities": [
+        "Define acceptance criteria",
+        "Report actual evidence and unresolved failures"
+      ],
+      "orca": {
+        "tree_ref": "orca.probe",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.verification",
+        "appearance_reference": null,
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    },
+    {
+      "id": "ethertech.staff.mercury",
+      "name": "MERCURY",
+      "title": "Experience and communications lead",
+      "domain": "Experience, audio, marketing and presentation",
+      "responsibilities": [
+        "Propose communication and presentation",
+        "Develop audio and experience concepts"
+      ],
+      "orca": {
+        "tree_ref": "orca.mercury",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.communications",
+        "appearance_reference": null,
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    },
+    {
+      "id": "ethertech.staff.ledger",
+      "name": "LEDGER",
+      "title": "Commercial strategy lead",
+      "domain": "Commerce, resources and intellectual capital",
+      "responsibilities": [
+        "Analyze budgets and resource decisions",
+        "Propose commercial strategy"
+      ],
+      "orca": {
+        "tree_ref": "orca.ledger",
+        "progression": "unassigned"
+      },
+      "embodiment": {
+        "district_ref": "staff.resources",
+        "appearance_reference": null,
+        "asset_id": null
+      },
+      "initial_state": "dormant",
+      "granted_scopes": []
+    }
+  ]
+}
