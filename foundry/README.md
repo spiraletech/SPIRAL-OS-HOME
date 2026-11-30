@@ -1,4 +1,5 @@
-# ETHERTECH HOME — Foundry 0.1 (experimental)
+# DEFACTO TOWN — Foundry 0.1 (experimental)
+DEFACTO TOWN is the product name. HOME remains the internal world-state engine and repository identity.
 GODSPEED + polished products + verified evolution. This is a separately configured native integration slice, not a replacement for canonical HOME. No simulated economy or needs loop participates in the foundry. Existing world/player features remain untouched.
 
 ## Source lock
@@ -51,6 +52,9 @@ Run interactively or use `ethertech-home-campus east east jump wait`; `--self-te
 
 ## Portable staff — experimental R01
 `staff_registry.json` carries the existing eight EtherTech staff identities, role descriptions, ORCA references, and proposed district bindings. Identity is not authorization. Every identity defaults to dormant and has zero granted scopes; a separate runtime must obtain an operator-authorized capability grant before doing any work. Captain ROOT remains the final approval authority. The registry contains no credentials, private memories, live agents, or executable prompt instructions. ORCA progression is unassigned, not fabricated. HAKUI may consume these identities as read-only presentation data; no HAKUI importer or model runtime is included. Staff district identifiers are prospective and not the R07 linear campus zone keys. Appearance references for SAELIS and OP are conceptual, not assets. Run `node foundry/verify_staff.cjs` from the repository root to check dormant defaults and reject representative privilege/identity drift.
+
+## DEFACTO TOWN — multimodal personnel contract
+Staff are game-formatted AI assistants, not autonomous NPCs limited to scripted dialogue. Each portable identity can request conversation, research, graphics and soundware research, image inspection and rendering, coding assistance, and artifact review. Specialties affect routing preference, never authorization. Providers remain unconfigured and grants remain empty; these declarations do not execute tools, render images, or load models. Future adapters must preserve provenance, scoped authorization, dormancy, and explicit approval for persistent changes. Existing stable staff IDs and ORCA references are unchanged.
 
 ## Next gates
 1. Run the existing HOME and GUFF test suites and this slice on Windows/Linux.

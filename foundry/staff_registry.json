@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "registry_id": "ethertech.home.staff",
-  "revision": "experimental-r01",
+  "revision": "experimental-r02",
   "status": "experimental",
   "authority": {
     "owner": "captain.root",
@@ -41,7 +41,11 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "research",
+        "artifact.review"
+      ]
     },
     {
       "id": "ethertech.staff.op",
@@ -62,7 +66,12 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "code.assist",
+        "graphics.research",
+        "soundware.research"
+      ]
     },
     {
       "id": "ethertech.staff.axiom",
@@ -83,7 +92,11 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "soundware.research",
+        "graphics.research"
+      ]
     },
     {
       "id": "ethertech.staff.form",
@@ -104,7 +117,12 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "graphics.research",
+        "image.inspect",
+        "image.render"
+      ]
     },
     {
       "id": "ethertech.staff.veris",
@@ -125,7 +143,11 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "image.inspect",
+        "artifact.review"
+      ]
     },
     {
       "id": "ethertech.staff.probe",
@@ -146,7 +168,11 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "artifact.review",
+        "code.assist"
+      ]
     },
     {
       "id": "ethertech.staff.mercury",
@@ -167,7 +193,11 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "soundware.research",
+        "image.render"
+      ]
     },
     {
       "id": "ethertech.staff.ledger",
@@ -188,7 +218,31 @@
         "asset_id": null
       },
       "initial_state": "dormant",
-      "granted_scopes": []
+      "granted_scopes": [],
+      "preferred_capabilities": [
+        "research",
+        "artifact.review"
+      ]
     }
-  ]
+  ],
+  "product": {
+    "display_name": "DEFACTO TOWN",
+    "classification": "Dormant AI software flagship with a playable interface",
+    "world_engine": "HOME"
+  },
+  "capability_contract": {
+    "available_for_request": [
+      "conversation",
+      "research",
+      "image.inspect",
+      "image.render",
+      "graphics.research",
+      "soundware.research",
+      "code.assist",
+      "artifact.review"
+    ],
+    "provider_binding": "unconfigured",
+    "requires_authorization": true,
+    "grants_are_separate": true
+  }
 }
