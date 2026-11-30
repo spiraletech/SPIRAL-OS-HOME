@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <stdexcept>
+#include <utility>
 
 namespace {
 using namespace home;
@@ -124,7 +125,9 @@ int self_test() {
     stale.consequences={HakuiTransformConsequence{c.avatar,Transform{}}};
     if(HakuiAdapter{c.world}.apply(stale).ok()||c.world.revision()!=frame.revision) return 4;
     auto restored=VersionedWorld::from_snapshot(c.world.snapshot());
-    if(!restored.ok()||HakuiAdapter{restored.value()}.project().bodies!=frame.bodies) return 5;
+    if(!restored.ok()) return 5;
+    auto restored_world=std::move(restored).value();
+    if(HakuiAdapter{restored_world}.project().bodies!=frame.bodies) return 5;
     for(int i=0;i<12;++i) if(!c.command("east")) return 6;
     if(c.world.topology().zone_of(c.avatar)!=c.zones[6]||c.player.x>=edge) return 7;
     c.display();
